@@ -403,10 +403,19 @@ function startChapter(subject, chapter){
   if(store.settings.shuffle) ids = shuffle(ids);
   if(!ids.length){ toast('本章暂无题目'); return; }
   // offer options
+  chapterPick = { ids, title: chapter };
   openSheet(`<h3>${esc(chapter)}</h3><div style="color:var(--muted);font-size:13px;margin-bottom:12px">共 ${ids.length} 道题，选择练习方式</div>
-    <div class="chips"><button class="chip" onclick="closeModal();runQuiz({ids: shuffleIds(${JSON.stringify(ids)}), title:'${esc(chapter)}', mode:'chapter', instant:true})">全部 ${ids.length} 题 · 即时判题</button>
-    <button class="chip" onclick="closeModal();runQuiz({ids: shuffleIds(${JSON.stringify(ids)}).slice(0,20), title:'${esc(chapter)}', mode:'chapter', instant:true})">随机 20 题 · 即时判题</button>
-    <button class="chip" onclick="closeModal();runQuiz({ids: shuffleIds(${JSON.stringify(ids)}).slice(0,20), title:'${esc(chapter)}', mode:'chapter', instant:false})">随机 20 题 · 考试模式</button></div>`);
+    <div class="chips"><button class="chip" onclick="pickChapter(0)">全部 ${ids.length} 题 · 即时判题</button>
+    <button class="chip" onclick="pickChapter(1)">随机 20 题 · 即时判题</button>
+    <button class="chip" onclick="pickChapter(2)">随机 20 题 · 考试模式</button></div>`);
+}
+let chapterPick = null;
+function pickChapter(kind){
+  if(!chapterPick) return;
+  const ids = kind===0 ? chapterPick.ids : shuffleIds(chapterPick.ids).slice(0,20);
+  const title = chapterPick.title;
+  closeModal();
+  runQuiz({ids, title, mode:'chapter', instant: kind!==2});
 }
 function openSetup(mode){ go('chapters'); }
 function shuffleIds(ids){ return store.settings.shuffle? shuffle(ids): ids; }
@@ -505,18 +514,23 @@ function recordAnswer(q, pick, updateStreak){
 }
 function renderFoot(){
   const q = currentQ(); const ans = quiz.answers[q.id];
-  const revealed = ans!==undefined && (quiz.instant || quiz.mode==='review');
+  const answered = ans!==undefined;
+  const revealed = answered && (quiz.instant || quiz.mode==='review');
+  const examMode = !quiz.instant && quiz.mode!=='review';
   const btns=[];
   if(quiz.idx>0) btns.push(`<button class="btn ghost" style="flex:none" onclick="prevQ()">上一题</button>`);
   const last = quiz.idx === quiz.ids.length-1;
-  if(!revealed){
+  if(!answered){
     btns.push(`<button class="btn primary" disabled>请选择答案</button>`);
-  } else if(last || (!quiz.instant && quiz.mode==='exam' && last)){
+  } else if(last){
     btns.push(`<button class="btn green" onclick="submitQuiz()">交卷</button>`);
+  } else if(examMode){
+    btns.push(`<button class="btn primary" onclick="nextQ()">下一题 →</button>`);
+    btns.push(`<button class="btn ghost" style="flex:none" onclick="submitQuiz()">交卷</button>`);
   } else {
     btns.push(`<button class="btn primary" onclick="nextQ()">下一题 →</button>`);
   }
-  if(!last && quiz.mode!=='review' && quiz.instant && revealed) btns.push(`<button class="btn ghost" style="flex:none" onclick="submitQuiz()">交卷</button>`);
+  if(!last && !examMode && answered) btns.push(`<button class="btn ghost" style="flex:none" onclick="submitQuiz()">交卷</button>`);
   $('qfoot-btns').innerHTML = btns.join('');
 }
 function nextQ(){ if(quiz.idx < quiz.ids.length-1){ quiz.idx++; renderQuestion(); window.scrollTo(0,0); } else submitQuiz(); }
