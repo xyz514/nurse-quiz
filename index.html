@@ -566,7 +566,7 @@ function submitQuiz(timeup){
 function renderResult(r){
   const pct = r.answered? Math.round(r.correct/r.total*100):0;
   const wrongEls = r.wrongList.map(id=>{
-    const q=byId.get(id); const pick = (r.picks&&r.picks[id]) ?? null; // not stored; just show correct
+    const q=byId.get(id); const pick = (r.picks&&r.picks[id]) || null; // not stored; just show correct
     return `<div class="wrongitem">
       <div class="ws">${esc(q.stem)}</div>
       <div class="wa">正确答案：<em>${LETTERS[q.answer]}. ${escapeHtml(q.options[q.answer])}</em><br>${esc(q.subject)} · ${esc(q.chapter.replace(/^第[一二三四五六七八九十百]+章\s*/,''))} · 第${q.point}条</div>
