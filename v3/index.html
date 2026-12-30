@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="theme-color" content="#2563eb">
+<title>护考刷题 · 2027 护士资格</title>
+<style>
+:root{
+  --bg:#f5f7fb; --card:#fff; --text:#1c2433; --muted:#7a8699; --line:#e6eaf0;
+  --primary:#2563eb; --primary-d:#1d4ed8; --primary-l:#eaf1ff;
+  --ok:#16a34a; --ok-l:#e8f8ee; --bad:#e11d48; --bad-l:#fdebee; --warn:#f59e0b;
+  --shadow:0 1px 3px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.55;padding-bottom:env(safe-area-inset-bottom)}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+.page{display:none;padding:14px 0 90px}
+.page.active{display:block}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(245,247,251,.92);backdrop-filter:blur(10px);padding:12px 0 8px;border-bottom:1px solid rgba(0,0,0,.03)}
+.topbar .wrap{display:flex;align-items:center;gap:10px}
+.topbar h1{font-size:18px;margin:0;flex:1}
+.iconbtn{border:none;background:var(--card);width:36px;height:36px;border-radius:12px;font-size:17px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--text)}
+/* home */
+.hero{background:linear-gradient(135deg,#2563eb,#4f7df7 55%,#6ea0ff);color:#fff;border-radius:22px;padding:18px 18px 16px;box-shadow:0 10px 28px rgba(37,99,235,.25);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12)}
+.hero h2{margin:0 0 4px;font-size:20px;letter-spacing:.3px}
+.hero p{margin:0 0 14px;font-size:13px;opacity:.9}
+.hero-stats{display:flex;gap:10px;position:relative;z-index:1}
+.hero-stat{flex:1;background:rgba(255,255,255,.16);border-radius:14px;padding:9px 10px}
+.hero-stat b{display:block;font-size:19px}
+.hero-stat span{font-size:12px;opacity:.9}
+.tabs{display:flex;gap:8px;margin:16px 0 2px}
+.tabs button{flex:1;border:none;background:var(--card);padding:10px 0;border-radius:12px;font-size:14px;color:var(--muted);box-shadow:var(--shadow)}
+.tabs button.on{background:var(--primary);color:#fff}
+.section{margin-top:18px}
+.section h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:6px}
+.section h3 small{font-weight:400;color:var(--muted);font-size:12px;margin-left:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border-radius:16px;padding:13px 12px;box-shadow:var(--shadow);border:1px solid transparent;text-align:left}
+.tile:active{transform:scale(.985)}
+.tile .t{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px}
+.tile .d{font-size:12px;color:var(--muted);margin-top:3px}
+.tile.accent{background:linear-gradient(135deg,#eef4ff,#e5eeff);border-color:#d9e6ff}
+.tile.warn{background:linear-gradient(135deg,#fff6e8,#ffefd6);border-color:#ffe2b8}
+.tile.rose{background:linear-gradient(135deg,#fdeef1,#fbe4ea);border-color:#f8d3dc}
+.tile.green{background:linear-gradient(135deg,#e9f9ef,#dff5e8);border-color:#c6ecd5}
+.card{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);padding:6px 12px;border-radius:999px;font-size:13px;color:var(--text)}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.chip.small{font-size:12px;padding:4px 10px}
+/* chapter list */
+.chlist{display:flex;flex-direction:column;gap:10px}
+.chitem{background:var(--card);border-radius:14px;padding:12px 13px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center}
+.chitem .body{flex:1;min-width:0}
+.chitem .name{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chitem .meta{font-size:12px;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.chitem .bar{height:5px;background:#eef1f6;border-radius:99px;margin-top:6px;overflow:hidden}
+.chitem .bar i{display:block;height:100%;background:var(--primary);border-radius:99px}
+.chitem .go{border:none;background:var(--primary-l);color:var(--primary-d);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill{display:inline-block;font-size:11px;background:#f0f2f6;color:var(--muted);border-radius:99px;padding:1px 8px}
+.pill.blue{background:var(--primary-l);color:var(--primary-d)}
+.pill.red{background:var(--bad-l);color:#a31334}
+.pill.green{background:var(--ok-l);color:#147a35}
+/* quiz */
+.qhead{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:8px}
+.qhead .sp{flex:1}
+.progress{height:6px;background:#e8ecf3;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#6ea0ff);border-radius:99px;transition:width .25s}
+.qcard{background:var(--card);border-radius:18px;padding:16px 15px 14px;box-shadow:var(--shadow)}
+.qmeta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.qstem{font-size:17px;font-weight:600;line-height:1.65;margin:0 0 14px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:#f7f9fc;border:1.5px solid #e9edf3;border-radius:14px;padding:11px 12px;margin-bottom:9px;font-size:15.5px;line-height:1.5;color:var(--text);transition:all .12s}
+.opt .k{flex:none;width:26px;height:26px;border-radius:50%;background:#fff;border:1.5px solid #d5dbe6;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--muted)}
+.opt.sel{border-color:var(--primary);background:var(--primary-l)}
+.opt.sel .k{background:var(--primary);border-color:var(--primary);color:#fff}
+.opt.right{border-color:var(--ok);background:var(--ok-l)}
+.opt.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-l)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.locked{pointer-events:none}
+.explain{margin-top:6px;border-radius:14px;padding:12px;font-size:14px;line-height:1.6;background:#f4f7ff;border:1px solid #dde7ff}
+.explain b{color:var(--primary-d)}
+.explain .ok{color:var(--ok)}
+.explain .bad{color:var(--bad)}
+.favbtn{border:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;box-shadow:var(--shadow)}
+.favbtn.on{background:#fff3d6;border-color:#f5d78e}
+/* quiz footer */
+.qfoot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.qfoot .wrap{display:flex;gap:8px;padding:0}
+.btn{border:none;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;background:#eef1f6;color:var(--text)}
+.btn.primary{background:var(--primary);color:#fff;flex:1}
+.btn.primary:disabled{opacity:.45}
+.btn.ghost{background:#fff;border:1px solid var(--line)}
+.btn.danger{background:var(--bad-l);color:#b3123a}
+.btn.green{background:var(--ok);color:#fff}
+/* stats */
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border-radius:14px;padding:12px 10px;box-shadow:var(--shadow);text-align:center}
+.stat b{font-size:20px;display:block}
+.stat span{font-size:12px;color:var(--muted)}
+.barchart{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:8px}
+.barchart .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--muted);height:100%;justify-content:flex-end}
+.barchart .b i{width:100%;max-width:26px;background:linear-gradient(180deg,#6ea0ff,#2563eb);border-radius:5px 5px 2px 2px;min-height:2px;display:block}
+/* result */
+.result{text-align:center;padding:10px 0 4px}
+.ring{width:150px;height:150px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--primary) var(--pct),#e7ecf5 0)}
+.ring .inner{width:122px;height:122px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font-size:34px;line-height:1.1}
+.ring span{font-size:12px;color:var(--muted)}
+.wrongitem{background:var(--card);border-radius:14px;padding:12px;box-shadow:var(--shadow);margin-bottom:10px;font-size:14px}
+.wrongitem .ws{font-weight:600;margin-bottom:6px;line-height:1.55}
+.wrongitem .wa{font-size:13px;color:var(--muted);line-height:1.7}
+.wrongitem .wa em{font-style:normal;font-weight:600}
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center}
+.modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:760px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
+.sheet h3{margin:2px 0 12px;font-size:17px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f0f2f6}
+.row:last-child{border-bottom:none}
+.row .l{font-size:14px;color:var(--muted)}
+.row .v{font-size:15px;font-weight:600}
+.switch{width:46px;height:27px;border-radius:99px;background:#d7dce5;position:relative;border:none;transition:.15s}
+.switch i{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on{background:var(--primary)}
+.switch.on i{left:22px}
+.seg{display:flex;gap:6px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:38px 10px}
+.empty .big{font-size:38px;display:block;margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(10px);background:rgba(20,28,42,.92);color:#fff;font-size:13px;padding:8px 14px;border-radius:99px;opacity:0;pointer-events:none;transition:.2s;z-index:99;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* flashcard */
+.fc{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:20px 18px;min-height:190px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}
+.fc .a{display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:15px;color:#374151}
+.fc.reveal .a{display:block}
+.fc .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+/* search */
+.searchbox{display:flex;gap:8px;margin-bottom:12px}
+.searchbox input{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;background:#fff;outline:none}
+.searchbox input:focus{border-color:var(--primary)}
+@media (max-width:360px){ .grid2{grid-template-columns:1fr} }
+</style>
+</head>
+<body><div id="boot" style="position:fixed;inset:0;background:#f5f7fb;z-index:999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#2563eb;font-size:15px"><div style="font-size:34px">🩺</div>正在加载题库，请稍候…</div>
+
+<!-- ===== HOME ===== -->
+<section id="p-home" class="page active">
+  <div class="topbar"><div class="wrap">
+    <h1>🩺 护考刷题</h1>
+    <button class="iconbtn" onclick="go('stats')" title="学习统计">📊</button>
+    <button class="iconbtn" onclick="openSettings()" title="设置">⚙️</button>
+  </div></div>
+  <div class="wrap">
+    <div id="boot" style="text-align:center;padding:60px 20px;color:#7a8699;font-size:15px">正在加载题库，请稍候…</div>
+    <div class="hero" style="display:none" id="hero">
+      <h2>2027 护士资格 · 真题考点题库</h2>
+      <p>共 1,887 道选择题 · 实践能力 + 专业实务</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><b id="h-done">0</b><span>已做题</span></div>
+        <div class="hero-stat"><b id="h-rate">0%</b><span>正确率</span></div>
+        <div class="hero-stat"><b id="h-streak">0</b><span>连续天数</span></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>📅 今日学习</h3>
+      <div class="card" style="display:flex;align-items:center;gap:12px">
+        <div style="flex:1">
+          <div style="font-size:14px;color:var(--muted)">今日已做 <b id="today-done" style="color:var(--text)">0</b> 题 / 目标 <span id="today-goal">30</span> 题</div>
+          <div class="bar" style="height:7px;background:#eef1f6;border-radius:99px;margin-top:8px;overflow:hidden"><i id="today-bar" style="display:block;height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:99px;transition:width .3s"></i></div>
+        </div>
+        <button class="btn primary" style="flex:none;padding:10px 14px" onclick="startSmart()">继续</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>🎯 开始练习</h3>
+      <div class="grid2">
+        <button class="tile accent" onclick="startSmart()"><div class="t">🧠 智能练习</div><div class="d">优先未做和错题</div></button>
+        <button class="tile" onclick="openSetup('chapter')"><div class="t">📚 章节练习</div><div class="d">按章节逐章刷题</div></button>
+        <button class="tile green" onclick="startRandom(20)"><div class="t">🎲 随机练习</div><div class="d">从全部题目随机抽</div></button>
+        <button class="tile warn" onclick="startMock()"><div class="t">📝 模拟考试</div><div class="d">限时 · 交卷看分</div></button>
+        <div class="tile rose" style="cursor:default"><div class="t">🔁 错题本</div><div class="d" id="tile-mistakes">0 道待巩固</div><div style="display:flex;gap:6px;margin-top:8px"><button class="chip small" style="flex:1" onclick="startMistakes()">开始练</button><button class="chip small" style="flex:1" onclick="openList('mistakes')">查看</button></div></div>
+        <div class="tile" style="cursor:default"><div class="t">⭐ 收藏夹</div><div class="d" id="tile-fav">0 道已收藏</div><div style="display:flex;gap:6px;margin-top:8px"><button class="chip small" style="flex:1" onclick="startFavorites()">开始练</button><button class="chip small" style="flex:1" onclick="openList('favorites')">查看</button></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>📖 刷考点 <small>共 4,853 条</small></h3>
+      <div class="grid2">
+        <button class="tile" onclick="go('cards')"><div class="t">🃏 考点速记</div><div class="d">知识点卡片翻转记忆</div></button>
+        <button class="tile" onclick="go('search')"><div class="t">🔍 搜索考点</div><div class="d">按关键词查知识点</div></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHAPTERS ===== -->
+<section id="p-chapters" class="page">
+  <div class="topbar"><div class="wrap">
+    <button class="iconbtn" onclick="go('home')">←</button>
+    <h1>章节练习</h1>
+  </div></div>
+  <div class="wrap">
+    <div class="tabs" id="subj-tabs">
+      <button data-s="实践能力" onclick="switchSubject('实践能力')">实践能力</button>
+      <button data-s="专业实务" onclick="switchSubject('专业实务')">专业实务</button>
+    </div>
+    <div class="chlist" id="chlist" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- ===== QUIZ ===== -->
+<section id="p-quiz" class="page">
+  <div class="topbar"><div class="wrap">
+    <button class="iconbtn" onclick="askExitQuiz()">✕</button>
+    <h1 id="quiz-title">练习</h1>
+    <span id="quiz-count" style="font-size:13px;color:var(--muted)"></span>
+  </div></div>
+  <div class="wrap">
+    <div class="progress"><i id="q-progress" style="width:0%"></i></div>
+    <div class="qcard" id="qcard"></div>
+    <div id="q-extra"></div>
+  </div>
+  <div class="qfoot" id="qfoot"><div class="wrap" id="qfoot-btns"></div></div>
+</section>
+
+<!-- ===== RESULT ===== -->
+<section id="p-result" class="page">
+  <div class="topbar"><div class="wrap">
+    <button class="iconbtn" onclick="go('home')">←</button>
+    <h1>练习结果</h1>
+  </div></div>
+  <div class="wrap" id="result-body"></div>
+</section>
+
+<!-- ===== STATS ===== -->
+<section id="p-stats" class="page">
+  <div class="topbar"><div class="wrap">
+    <button class="iconbtn" onclick="go('home')">←</button>
+    <h1>学习统计</h1>
+  </div></div>
+  <div class="wrap" id="stats-body"></div>
+</section>
+
+<!-- ===== FAVORITES / MISTAKES LIST ===== -->
+<section id="p-list" class="page">
+  <div class="topbar"><div class="wrap">
+    <button class="iconbtn" onclick="go('home')">←</button>
+    <h1 id="list-title">错题本</h1>
+    <button class="btn ghost" style="padding:7px 10px;font-size:13px" id="list-action"></button>
+  </div></div>
+  <div class="wrap" id="list-body"></div>
+</section>
+
+<!-- ===== FLASHCARDS ===== -->
+<section id="p-cards" class="page">
+  <div class="topbar"><div class="wrap">
+    <button class="iconbtn" onclick="go('home')">←</button>
+    <h1>考点速记</h1>
+  </div></div>
+  <div class="wrap">
+    <div class="tabs" id="card-subj">
+      <button onclick="setCardSubject('实践能力')">实践能力</button>
+      <button onclick="setCardSubject('专业实务')">专业实务</button>
+    </div>
+    <div style="margin:10px 0 8px;font-size:13px;color:var(--muted)" id="card-meta"></div>
+    <div class="fc" id="fc" onclick="this.classList.toggle('reveal')">
+      <div id="fc-ch" class="pill blue" style="align-self:flex-start"></div>
+      <div id="fc-text" style="font-size:17px;font-weight:600;margin-top:10px;line-height:1.65"></div>
+      <div class="a" id="fc-ans"></div>
+      <div class="hint">👆 点击卡片显示答案</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn ghost" style="flex:1" onclick="cardStep(-1)">← 上一条</button>
+      <button class="btn primary" style="flex:1" onclick="cardStep(1)">下一条 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SEARCH ===== -->
+<section id="p-search" class="page">
+  <div class="topbar"><div class="wrap">
+    <button class="iconbtn" onclick="go('home')">←</button>
+    <h1>搜索考点</h1>
+  </div></div>
+  <div class="wrap">
+    <div class="searchbox"><input id="search-input" placeholder="输入关键词，如：洋地黄、输液、心衰…" oninput="doSearch()"><button class="btn" onclick="doSearch()">搜索</button></div>
+    <div id="search-res"></div>
+  </div>
+</section>
+
+<!-- ===== MODAL ===== -->
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- load data chunks then app ---------- */
+(function(){
+  var idx = 0;
+  var list = ["d01.js","d02.js","d03.js","d04.js","d05.js","d06.js","d07.js","d08.js","d09.js","d10.js","d11.js","d12.js","d13.js","d14.js","d15.js","d16.js","d17.js","d18.js","d19.js","d20.js","d21.js","d22.js","d23.js","d24.js","d25.js","d26.js","d27.js","d28.js","d29.js","d30.js","d31.js","d32.js","d33.js","d34.js"];
+  window.__Q = []; window.__P = []; window.__C = []; window.__D = [];
+  function next(){
+    if (idx >= list.length) {
+      var a = window.__D;
+      for (var i=0;i<a.length;i++) {
+        if (a[i].kind==='Q') window.__Q.push(a[i].v);
+        else if (a[i].kind==='P') window.__P.push(a[i].v);
+        else window.__C.push(a[i].v);
+      }
+      window.__D = null;
+      var __s = document.createElement('script');
+      __s.text = "function _callSpread(a, e, l) { return a.apply(e, l); }\nfunction _toConsumableArray(t) { var m = _iterableToArray(t); return m === t ? _arrayLikeToArray(t) : m || _unsupportedIterableToArray(t) || _nonIterableSpread(); }\nfunction _nonIterableSpread() { throw new TypeError(\"Invalid attempt to spread non-iterable instance.\\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.\"); }\nfunction _unsupportedIterableToArray(t, e) { if (t) { if (\"string\" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return \"Object\" === o && t.constructor && (o = t.constructor.name), \"Map\" === o || \"Set\" === o ? Array.from(t) : \"Arguments\" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }\nfunction _iterableToArray(r) { var e = \"undefined\" != typeof Symbol && r[Symbol.iterator] || r[\"@@iterator\"]; if (Array.isArray(r) && (null == e || e === (\"undefined\" != typeof Symbol && [][Symbol.iterator]) || e === [][\"@@iterator\"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }\nfunction _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }\nvar QUESTIONS = window.__Q;\nvar POINTS = window.__P;\nvar CHAPTERS = window.__C;\nvar SUBJECTS = [\"实践能力\", \"专业实务\"];\nvar LETTERS = [\"A\", \"B\", \"C\", \"D\", \"E\"];\n/* ---------- storage ---------- */\nvar LS = {\n  get: function get(k, d) {\n    try {\n      var v = localStorage.getItem('nurse_' + k);\n      return v ? JSON.parse(v) : d;\n    } catch (e) {\n      return d;\n    }\n  },\n  set: function set(k, v) {\n    try {\n      localStorage.setItem('nurse_' + k, JSON.stringify(v));\n    } catch (e) {}\n  }\n};\nvar store = {\n  progress: LS.get('progress', {}),\n  // {qid: {r: correctCount, w: wrongCount, last: 'ok'|'bad', ts}}\n  mistakes: new Set(LS.get('mistakes', [])),\n  favorites: new Set(LS.get('favorites', [])),\n  day: LS.get('day', {\n    date: '',\n    count: 0\n  }),\n  history: LS.get('history', []),\n  // [{t, n, c, mode, title}]\n  settings: Object.assign({\n    goal: 30,\n    shuffle: true,\n    instant: true,\n    sound: false\n  }, LS.get('settings', {}))\n};\nfunction saveProgress() {\n  LS.set('progress', store.progress);\n}\nfunction saveMistakes() {\n  LS.set('mistakes', _toConsumableArray(store.mistakes));\n}\nfunction saveFavorites() {\n  LS.set('favorites', _toConsumableArray(store.favorites));\n}\nfunction saveDay() {\n  LS.set('day', store.day);\n}\nfunction saveHistory() {\n  LS.set('history', store.history.slice(-60));\n}\nfunction saveSettings() {\n  LS.set('settings', store.settings);\n}\nfunction today() {\n  var d = new Date();\n  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');\n}\n\n/* ---------- index helpers ---------- */\nvar byId = new Map(QUESTIONS.map(function (q) {\n  return [q.id, q];\n}));\nvar chaptersOf = {};\nCHAPTERS.forEach(function (c) {\n  (chaptersOf[c.subject] = chaptersOf[c.subject] || []).push(c);\n});\nvar pointsOfSubject = {};\nPOINTS.forEach(function (p) {\n  (pointsOfSubject[p.subject] = pointsOfSubject[p.subject] || []).push(p);\n});\nvar qByChapter = {};\nQUESTIONS.forEach(function (q) {\n  var k = q.subject + '|' + q.chapter;\n  (qByChapter[k] = qByChapter[k] || []).push(q);\n});\n\n/* ---------- ui helpers ---------- */\nfunction $(id) {\n  return document.getElementById(id);\n}\nfunction toast(msg) {\n  var t = $('toast');\n  t.textContent = msg;\n  t.classList.add('show');\n  clearTimeout(t._t);\n  t._t = setTimeout(function () {\n    return t.classList.remove('show');\n  }, 1800);\n}\nfunction go(page) {\n  document.querySelectorAll('.page').forEach(function (p) {\n    return p.classList.remove('active');\n  });\n  var el = $('p-' + page);\n  if (el) el.classList.add('active');\n  window.scrollTo(0, 0);\n  if (page === 'home') renderHome();\n  if (page === 'stats') renderStats();\n  if (page === 'chapters') renderChapters();\n}\nfunction esc(s) {\n  return String(s).replace(/[&<>\"']/g, function (c) {\n    return {\n      '&': '&amp;',\n      '<': '&lt;',\n      '>': '&gt;',\n      '\"': '&quot;',\n      \"'\": '&#39;'\n    }[c];\n  });\n}\nfunction shuffle(a) {\n  a = a.slice();\n  for (var i = a.length - 1; i > 0; i--) {\n    var j = Math.floor(Math.random() * (i + 1));\n    var _ref = [a[j], a[i]];\n    a[i] = _ref[0];\n    a[j] = _ref[1];\n  }\n  return a;\n}\n\n/* ---------- home ---------- */\nfunction overallStats() {\n  var p = store.progress;\n  var done = 0,\n    ok = 0,\n    bad = 0;\n  for (var id in p) {\n    var r = p[id];\n    done++;\n    ok += r.r || 0;\n    bad += r.w || 0;\n  }\n  var ans = ok + bad;\n  return {\n    done: done,\n    ok: ok,\n    bad: bad,\n    rate: ans ? Math.round(ok / ans * 100) : 0\n  };\n}\nfunction streakDays() {\n  var days = new Set(store.history.map(function (h) {\n    return h.d;\n  }));\n  var n = 0;\n  var d = new Date();\n  // include today if present\n  var key = function key(dt) {\n    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');\n  };\n  if (!days.has(key(d))) d.setDate(d.getDate() - 1);\n  while (days.has(key(d))) {\n    n++;\n    d.setDate(d.getDate() - 1);\n  }\n  return n;\n}\nfunction renderHome() {\n  var s = overallStats();\n  $('h-done').textContent = s.done;\n  $('h-rate').textContent = s.rate + '%';\n  $('h-streak').textContent = streakDays();\n  var t = today();\n  if (store.day.date !== t) {\n    store.day = {\n      date: t,\n      count: 0\n    };\n    saveDay();\n  }\n  $('today-done').textContent = store.day.count;\n  $('today-goal').textContent = store.settings.goal;\n  $('today-bar').style.width = Math.min(100, store.day.count / store.settings.goal * 100) + '%';\n  $('tile-mistakes').textContent = store.mistakes.size + ' 道待巩固';\n  $('tile-fav').textContent = store.favorites.size + ' 道已收藏';\n}\n\n/* ---------- chapters ---------- */\nvar curSubject = '实践能力';\nfunction switchSubject(s) {\n  curSubject = s;\n  renderChapters();\n}\nfunction renderChapters() {\n  document.querySelectorAll('#subj-tabs button').forEach(function (b) {\n    return b.classList.toggle('on', b.dataset.s === curSubject);\n  });\n  var list = chaptersOf[curSubject] || [];\n  $('chlist').innerHTML = list.map(function (c, i) {\n    var qs = qByChapter[curSubject + '|' + c.chapter] || [];\n    var done = 0,\n      bad = 0;\n    qs.forEach(function (q) {\n      var r = store.progress[q.id];\n      if (r) {\n        done++;\n        if (r.last === 'bad') bad++;\n      }\n    });\n    return \"<div class=\\\"chitem\\\"><div class=\\\"body\\\">\\n      <div class=\\\"name\\\">\".concat(i + 1, \". \").concat(esc(c.chapter.replace(/^第[一二三四五六七八九十百]+章\\s*/, '')), \"</div>\\n      <div class=\\\"meta\\\"><span>\").concat(qs.length, \" \\u9053\\u9898</span><span>\").concat(c.points, \" \\u4E2A\\u8003\\u70B9</span><span>\\u5DF2\\u505A \").concat(done, \"</span>\").concat(bad ? \"<span class=\\\"pill red\\\">\\u9519 \".concat(bad, \"</span>\") : '', \"</div>\\n      <div class=\\\"bar\\\"><i style=\\\"width:\").concat(qs.length ? Math.round(done / qs.length * 100) : 0, \"%\\\"></i></div>\\n    </div><button class=\\\"go\\\" onclick=\\\"startChapter('\").concat(curSubject, \"','\").concat(esc(c.chapter), \"')\\\">\\u7EC3\\u4E60</button></div>\");\n  }).join('');\n}\nfunction startChapter(subject, chapter) {\n  if (cancelWarn) return;\n  var ids = (qByChapter[subject + '|' + chapter] || []).map(function (q) {\n    return q.id;\n  });\n  if (store.settings.shuffle) ids = shuffle(ids);\n  if (!ids.length) {\n    toast('本章暂无题目');\n    return;\n  }\n  // offer options\n  chapterPick = {\n    ids: ids,\n    title: chapter\n  };\n  openSheet(\"<h3>\".concat(esc(chapter), \"</h3><div style=\\\"color:var(--muted);font-size:13px;margin-bottom:12px\\\">\\u5171 \").concat(ids.length, \" \\u9053\\u9898\\uFF0C\\u9009\\u62E9\\u7EC3\\u4E60\\u65B9\\u5F0F</div>\\n    <div class=\\\"chips\\\"><button class=\\\"chip\\\" onclick=\\\"pickChapter(0)\\\">\\u5168\\u90E8 \").concat(ids.length, \" \\u9898 \\xB7 \\u5373\\u65F6\\u5224\\u9898</button>\\n    <button class=\\\"chip\\\" onclick=\\\"pickChapter(1)\\\">\\u968F\\u673A 20 \\u9898 \\xB7 \\u5373\\u65F6\\u5224\\u9898</button>\\n    <button class=\\\"chip\\\" onclick=\\\"pickChapter(2)\\\">\\u968F\\u673A 20 \\u9898 \\xB7 \\u8003\\u8BD5\\u6A21\\u5F0F</button></div>\"));\n}\nvar chapterPick = null;\nfunction pickChapter(kind) {\n  if (!chapterPick) return;\n  var ids = kind === 0 ? chapterPick.ids : shuffleIds(chapterPick.ids).slice(0, 20);\n  var title = chapterPick.title;\n  closeModal();\n  runQuiz({\n    ids: ids,\n    title: title,\n    mode: 'chapter',\n    instant: kind !== 2\n  });\n}\nfunction openSetup(mode) {\n  go('chapters');\n}\nfunction shuffleIds(ids) {\n  return store.settings.shuffle ? shuffle(ids) : ids;\n}\n\n/* ---------- quiz engine ---------- */\nvar quiz = null;\nvar cancelWarn = false;\nfunction askExitQuiz() {\n  if (!quiz) {\n    go('home');\n    return;\n  }\n  cancelWarn = true;\n  openSheet(\"<h3>\\u9000\\u51FA\\u7EC3\\u4E60\\uFF1F</h3><div style=\\\"font-size:14px;color:var(--muted);margin-bottom:14px\\\">\\u5DF2\\u4F5C\\u7B54\\u7684\\u9898\\u76EE\\u8BB0\\u5F55\\u4F1A\\u4FDD\\u7559\\uFF0C\\u672A\\u7B54\\u5B8C\\u7684\\u8FDB\\u5EA6\\u4E0D\\u4FDD\\u5B58\\u3002</div><div style=\\\"display:flex;gap:8px\\\"><button class=\\\"btn ghost\\\" style=\\\"flex:1\\\" onclick=\\\"closeModal();cancelWarn=false\\\">\\u7EE7\\u7EED\\u505A\\u9898</button><button class=\\\"btn danger\\\" style=\\\"flex:1\\\" onclick=\\\"closeModal();cancelWarn=false;quitQuiz()\\\">\\u9000\\u51FA</button></div>\");\n}\nfunction quitQuiz() {\n  quiz = null;\n  go('home');\n}\nfunction runQuiz(opts) {\n  var ids = opts.ids.filter(function (id) {\n    return byId.has(id);\n  });\n  if (!ids.length) {\n    toast('没有可练习的题目');\n    return;\n  }\n  quiz = {\n    ids: ids,\n    idx: 0,\n    answers: {},\n    mode: opts.mode || 'practice',\n    title: opts.title || '练习',\n    instant: opts.instant !== false,\n    start: Date.now(),\n    limit: opts.limit || 0,\n    submitted: false\n  };\n  $('quiz-title').textContent = quiz.title;\n  go('quiz');\n  renderQuestion();\n  startTimer();\n}\nfunction startTimer() {\n  stopTimer();\n  if (!quiz.limit) return;\n  quiz.timer = setInterval(function () {\n    if (!quiz) {\n      stopTimer();\n      return;\n    }\n    var left = quiz.limit - Math.floor((Date.now() - quiz.start) / 1000);\n    var el = $('quiz-count');\n    if (!el) return;\n    if (left <= 0 && !quiz.submitted) {\n      submitQuiz(true);\n      return;\n    }\n    var m = String(Math.max(0, Math.floor(left / 60))).padStart(2, '0'),\n      s = String(Math.max(0, left % 60)).padStart(2, '0');\n    el.textContent = \"\".concat(quiz.idx + 1, \"/\").concat(quiz.ids.length, \" \\xB7 \\u23F0 \").concat(m, \":\").concat(s);\n  }, 500);\n}\nfunction stopTimer() {\n  if (quiz && quiz.timer) {\n    clearInterval(quiz.timer);\n    quiz.timer = null;\n  }\n}\nfunction currentQ() {\n  return byId.get(quiz.ids[quiz.idx]);\n}\nfunction renderQuestion() {\n  var q = currentQ();\n  if (!q) {\n    submitQuiz();\n    return;\n  }\n  $('q-progress').style.width = quiz.idx / quiz.ids.length * 100 + '%';\n  $('quiz-count').textContent = \"\".concat(quiz.idx + 1, \"/\").concat(quiz.ids.length) + (quiz.limit ? ' · ⏰' : '');\n  var ans = quiz.answers[q.id];\n  var revealed = ans !== undefined && (quiz.instant || quiz.mode === 'review');\n  var fav = store.favorites.has(q.id);\n  var isFavPage = quiz.mode === 'favorite';\n  $('qcard').innerHTML = \"\\n    <div class=\\\"qhead\\\">\\n      <span class=\\\"pill blue\\\">\".concat(esc(q.subject), \"</span><span class=\\\"pill\\\">\").concat(esc(q.chapter.replace(/^第[一二三四五六七八九十百]+章\\s*/, '')), \"</span>\\n      <span class=\\\"sp\\\"></span>\\n      <button class=\\\"favbtn \").concat(fav ? 'on' : '', \"\\\" onclick=\\\"toggleFav('\").concat(q.id, \"')\\\">\").concat(fav ? '★ 已收藏' : '☆ 收藏', \"</button>\\n    </div>\\n    <div class=\\\"qstem\\\">\").concat(esc(q.stem), \"</div>\\n    \").concat(q.options.map(function (o, i) {\n    var cls = 'opt';\n    if (revealed) {\n      cls += ' locked';\n      if (i === q.answer) cls += ' right';\n      if (ans !== undefined && i === ans && i !== q.answer) cls += ' wrong';\n    } else if (ans === i) cls += ' sel';\n    return \"<button class=\\\"\".concat(cls, \"\\\" onclick=\\\"answerQ(\").concat(i, \")\\\"><span class=\\\"k\\\">\").concat(LETTERS[i], \"</span><span>\").concat(esc(o), \"</span></button>\");\n  }).join(''), \"\\n  \");\n  $('q-extra').innerHTML = revealed ? explainHtml(q, ans) : '';\n  renderFoot();\n}\nfunction explainHtml(q, ans) {\n  var right = ans === q.answer;\n  return \"<div class=\\\"explain\\\" style=\\\"margin-top:12px\\\">\\n    <div>\".concat(right ? '<b class=\"ok\">✅ 回答正确</b>' : \"<b class=\\\"bad\\\">\\u274C \\u56DE\\u7B54\\u9519\\u8BEF</b>\", \" \\xB7 \\u6B63\\u786E\\u7B54\\u6848\\uFF1A<b>\").concat(LETTERS[q.answer], \". \").concat(esc(q.options[q.answer]), \"</b></div>\\n    \").concat(!right && ans !== undefined ? \"<div style=\\\"margin-top:4px\\\">\\u4F60\\u7684\\u7B54\\u6848\\uFF1A<b class=\\\"bad\\\">\".concat(LETTERS[ans], \". \").concat(esc(q.options[ans]), \"</b></div>\") : '', \"\\n    <div style=\\\"margin-top:8px;color:var(--muted);font-size:13px\\\">\\u8003\\u70B9\\uFF1A\").concat(esc(q.subject), \" \\xB7 \").concat(esc(q.chapter), \" \\xB7 \\u7B2C \").concat(q.point, \" \\u6761</div>\\n    <div style=\\\"margin-top:8px;padding-top:8px;border-top:1px dashed #c9d6f2\\\"><b>\\u539F\\u6587\\u8003\\u70B9\\uFF1A</b>\").concat(esc(q.source || ''), \"</div>\\n  </div>\");\n}\nfunction answerQ(i) {\n  var q = currentQ();\n  if (quiz.answers[q.id] !== undefined && (quiz.instant || quiz.mode === 'review')) return;\n  quiz.answers[q.id] = i;\n  if (!quiz.instant && quiz.mode !== 'review') {\n    // exam mode: show selection, move on via Next\n    renderQuestion();\n    return;\n  }\n  // record immediately\n  recordAnswer(q, i, true);\n  renderQuestion();\n  if (quiz.instant && quiz.mode !== 'review') {\n    // auto advance after short delay? Keep manual Next; user can see explanation.\n  }\n}\nfunction recordAnswer(q, pick, updateStreak) {\n  var correct = pick === q.answer;\n  var p = store.progress[q.id] || {\n    r: 0,\n    w: 0\n  };\n  if (correct) {\n    p.r = (p.r || 0) + 1;\n    p.last = 'ok';\n    store.mistakes.delete(q.id);\n  } else {\n    p.w = (p.w || 0) + 1;\n    p.last = 'bad';\n    store.mistakes.add(q.id);\n  }\n  p.ts = Date.now();\n  store.progress[q.id] = p;\n  saveProgress();\n  saveMistakes();\n  if (updateStreak) {\n    var t = today();\n    if (store.day.date !== t) store.day = {\n      date: t,\n      count: 0\n    };\n    store.day.count++;\n    saveDay();\n  }\n}\nfunction renderFoot() {\n  var q = currentQ();\n  var ans = quiz.answers[q.id];\n  var answered = ans !== undefined;\n  var revealed = answered && (quiz.instant || quiz.mode === 'review');\n  var examMode = !quiz.instant && quiz.mode !== 'review';\n  var btns = [];\n  if (quiz.idx > 0) btns.push(\"<button class=\\\"btn ghost\\\" style=\\\"flex:none\\\" onclick=\\\"prevQ()\\\">\\u4E0A\\u4E00\\u9898</button>\");\n  var last = quiz.idx === quiz.ids.length - 1;\n  if (!answered) {\n    btns.push(\"<button class=\\\"btn primary\\\" disabled>\\u8BF7\\u9009\\u62E9\\u7B54\\u6848</button>\");\n  } else if (last) {\n    btns.push(\"<button class=\\\"btn green\\\" onclick=\\\"submitQuiz()\\\">\\u4EA4\\u5377</button>\");\n  } else if (examMode) {\n    btns.push(\"<button class=\\\"btn primary\\\" onclick=\\\"nextQ()\\\">\\u4E0B\\u4E00\\u9898 \\u2192</button>\");\n    btns.push(\"<button class=\\\"btn ghost\\\" style=\\\"flex:none\\\" onclick=\\\"submitQuiz()\\\">\\u4EA4\\u5377</button>\");\n  } else {\n    btns.push(\"<button class=\\\"btn primary\\\" onclick=\\\"nextQ()\\\">\\u4E0B\\u4E00\\u9898 \\u2192</button>\");\n  }\n  if (!last && !examMode && answered) btns.push(\"<button class=\\\"btn ghost\\\" style=\\\"flex:none\\\" onclick=\\\"submitQuiz()\\\">\\u4EA4\\u5377</button>\");\n  $('qfoot-btns').innerHTML = btns.join('');\n}\nfunction nextQ() {\n  if (quiz.idx < quiz.ids.length - 1) {\n    quiz.idx++;\n    renderQuestion();\n    window.scrollTo(0, 0);\n  } else submitQuiz();\n}\nfunction prevQ() {\n  if (quiz.idx > 0) {\n    quiz.idx--;\n    renderQuestion();\n    window.scrollTo(0, 0);\n  }\n}\nfunction toggleFav(id) {\n  if (store.favorites.has(id)) store.favorites.delete(id);else store.favorites.add(id);\n  saveFavorites();\n  renderQuestion();\n  toast(store.favorites.has(id) ? '已加入收藏' : '已取消收藏');\n}\n\n/* ---------- finish ---------- */\nfunction submitQuiz(timeup) {\n  if (!quiz) return;\n  if (quiz.mode === 'review') {\n    go('home');\n    return;\n  }\n  quiz.submitted = true;\n  stopTimer();\n  // grade all\n  var correct = 0,\n    answered = 0,\n    wrongList = [];\n  quiz.ids.forEach(function (id) {\n    var q = byId.get(id);\n    var pick = quiz.answers[id];\n    if (pick === undefined) return;\n    answered++;\n    var ok = pick === q.answer;\n    if (ok) correct++;else wrongList.push(id);\n    if (!quiz.instant) {\n      // exam mode: record now\n      recordAnswer(q, pick, true);\n    }\n  });\n  // adjust: in instant mode recordAnswer already counted day/streak; in exam mode counted here\n  var unanswered = quiz.ids.length - answered;\n  var dur = Math.round((Date.now() - quiz.start) / 1000);\n  store.history.push({\n    t: Date.now(),\n    d: today(),\n    n: quiz.ids.length,\n    c: correct,\n    mode: quiz.mode,\n    title: quiz.title,\n    dur: dur\n  });\n  saveHistory();\n  renderResult({\n    total: quiz.ids.length,\n    answered: answered,\n    correct: correct,\n    wrongList: wrongList,\n    unanswered: unanswered,\n    dur: dur,\n    title: quiz.title,\n    timeup: timeup\n  });\n  quiz = null;\n  go('result');\n}\nfunction renderResult(r) {\n  var pct = r.answered ? Math.round(r.correct / r.total * 100) : 0;\n  var wrongEls = r.wrongList.map(function (id) {\n    var q = byId.get(id);\n    var pick = r.picks && r.picks[id] || null; // not stored; just show correct\n    return \"<div class=\\\"wrongitem\\\">\\n      <div class=\\\"ws\\\">\".concat(esc(q.stem), \"</div>\\n      <div class=\\\"wa\\\">\\u6B63\\u786E\\u7B54\\u6848\\uFF1A<em>\").concat(LETTERS[q.answer], \". \").concat(escapeHtml(q.options[q.answer]), \"</em><br>\").concat(esc(q.subject), \" \\xB7 \").concat(esc(q.chapter.replace(/^第[一二三四五六七八九十百]+章\\s*/, '')), \" \\xB7 \\u7B2C\").concat(q.point, \"\\u6761</div>\\n      <div class=\\\"wa\\\" style=\\\"margin-top:6px;color:#4b5563\\\">\").concat(esc(q.source || ''), \"</div>\\n    </div>\");\n  }).join('');\n  $('result-body').innerHTML = \"\\n    <div class=\\\"card result\\\">\\n      <div class=\\\"ring\\\" style=\\\"--pct:\".concat(pct * 3.6, \"deg\\\"><div class=\\\"inner\\\"><b>\").concat(r.correct, \"</b><span>\\u7B54\\u5BF9 / \").concat(r.total, \" \\u9898</span></div></div>\\n      <div style=\\\"font-size:15px;font-weight:600;margin-bottom:4px\\\">\").concat(r.title, \"</div>\\n      <div style=\\\"color:var(--muted);font-size:13px\\\">\\u7528\\u65F6 \").concat(Math.floor(r.dur / 60), \" \\u5206 \").concat(r.dur % 60, \" \\u79D2\").concat(r.unanswered ? \" \\xB7 \\u672A\\u7B54 \".concat(r.unanswered, \" \\u9898\") : '').concat(r.timeup ? ' · ⏰ 时间到' : '', \"</div>\\n      <div class=\\\"statgrid\\\" style=\\\"margin-top:14px\\\">\\n        <div class=\\\"stat\\\"><b style=\\\"color:var(--ok)\\\">\").concat(r.correct, \"</b><span>\\u7B54\\u5BF9</span></div>\\n        <div class=\\\"stat\\\"><b style=\\\"color:var(--bad)\\\">\").concat(r.total - r.correct, \"</b><span>\\u7B54\\u9519/\\u672A\\u7B54</span></div>\\n        <div class=\\\"stat\\\"><b>\").concat(pct, \"%</b><span>\\u6B63\\u786E\\u7387</span></div>\\n      </div>\\n    </div>\\n    <div style=\\\"display:flex;gap:8px;margin:14px 0\\\">\\n      <button class=\\\"btn primary\\\" onclick=\\\"go('home')\\\">\\u8FD4\\u56DE\\u9996\\u9875</button>\\n      \").concat(r.wrongList.length ? \"<button class=\\\"btn danger\\\" onclick=\\\"startMistakes()\\\">\\u7EC3\\u9519\\u9898 (\".concat(r.wrongList.length, \")</button>\") : '', \"\\n    </div>\\n    \").concat(r.wrongList.length ? \"<h3 style=\\\"margin:18px 0 10px;font-size:15px\\\">\\u9519\\u9898\\u89E3\\u6790</h3>\".concat(wrongEls) : \"<div class=\\\"empty\\\"><span class=\\\"big\\\">\\uD83C\\uDF89</span>\\u5168\\u90E8\\u7B54\\u5BF9\\uFF0C\\u592A\\u68D2\\u4E86\\uFF01</div>\", \"\\n  \");\n}\nfunction escapeHtml(s) {\n  return String(s).replace(/[&<>\"']/g, function (c) {\n    return {\n      '&': '&amp;',\n      '<': '&lt;',\n      '>': '&gt;',\n      '\"': '&quot;',\n      \"'\": '&#39;'\n    }[c];\n  });\n}\n\n/* ---------- practice modes ---------- */\nfunction startSmart() {\n  // priorities: mistakes -> unseen -> seen-wrong -> rest\n  var mist = _toConsumableArray(store.mistakes);\n  var unseen = QUESTIONS.filter(function (q) {\n    return !store.progress[q.id];\n  }).map(function (q) {\n    return q.id;\n  });\n  var weak = Object.keys(store.progress).filter(function (id) {\n    return store.progress[id].last === 'bad';\n  }).map(function (id) {\n    return id;\n  });\n  var rest = QUESTIONS.map(function (q) {\n    return q.id;\n  }).filter(function (id) {\n    return !mist.includes(id) && !unseen.includes(id) && !weak.includes(id);\n  });\n  var ids = [].concat(_toConsumableArray(shuffle(mist)), _toConsumableArray(shuffle(unseen)), _toConsumableArray(shuffle(weak)), _toConsumableArray(shuffle(rest))).slice(0, 20);\n  runQuiz({\n    ids: ids,\n    title: '智能练习',\n    mode: 'practice',\n    instant: true\n  });\n}\nfunction startRandom(n) {\n  var ids = shuffle(QUESTIONS.map(function (q) {\n    return q.id;\n  })).slice(0, n);\n  runQuiz({\n    ids: ids,\n    title: '随机练习',\n    mode: 'practice',\n    instant: true\n  });\n}\nfunction startMock() {\n  openSheet(\"<h3>\\u6A21\\u62DF\\u8003\\u8BD5</h3><div style=\\\"color:var(--muted);font-size:13px;margin-bottom:12px\\\">\\u9009\\u62E9\\u8003\\u8BD5\\u79D1\\u76EE\\uFF08\\u6309\\u771F\\u5B9E\\u62A4\\u8003\\u6BD4\\u4F8B\\uFF1A\\u4E13\\u4E1A\\u5B9E\\u52A1 40% \\xB7 \\u5B9E\\u8DF5\\u80FD\\u529B 60%\\uFF09</div>\\n  <div class=\\\"chips\\\">\\n    <button class=\\\"chip\\\" onclick=\\\"closeModal();beginMock('all')\\\">\\u7EFC\\u5408\\u5377 \\xB7 50 \\u9898 \\xB7 40 \\u5206\\u949F</button>\\n    <button class=\\\"chip\\\" onclick=\\\"closeModal();beginMock('\\u4E13\\u4E1A\\u5B9E\\u52A1')\\\">\\u4E13\\u4E1A\\u5B9E\\u52A1 \\xB7 30 \\u9898 \\xB7 25 \\u5206\\u949F</button>\\n    <button class=\\\"chip\\\" onclick=\\\"closeModal();beginMock('\\u5B9E\\u8DF5\\u80FD\\u529B')\\\">\\u5B9E\\u8DF5\\u80FD\\u529B \\xB7 30 \\u9898 \\xB7 25 \\u5206\\u949F</button>\\n  </div>\");\n}\nfunction beginMock(kind) {\n  var ids;\n  if (kind === 'all') {\n    var a = shuffle(QUESTIONS.filter(function (q) {\n      return q.subject === '专业实务';\n    }).map(function (q) {\n      return q.id;\n    })).slice(0, 20);\n    var b = shuffle(QUESTIONS.filter(function (q) {\n      return q.subject === '实践能力';\n    }).map(function (q) {\n      return q.id;\n    })).slice(0, 30);\n    ids = shuffle([].concat(_toConsumableArray(a), _toConsumableArray(b)));\n  } else {\n    ids = shuffle(QUESTIONS.filter(function (q) {\n      return q.subject === kind;\n    }).map(function (q) {\n      return q.id;\n    })).slice(0, 30);\n  }\n  runQuiz({\n    ids: ids,\n    title: kind === 'all' ? '模拟考试 · 综合卷' : '模拟考试 · ' + kind,\n    mode: 'exam',\n    instant: false,\n    limit: kind === 'all' ? 40 * 60 : 25 * 60\n  });\n}\nfunction startMistakes() {\n  var ids = shuffle(_toConsumableArray(store.mistakes)).filter(function (id) {\n    return byId.has(id);\n  });\n  if (!ids.length) {\n    toast('错题本是空的，先去做题吧');\n    return;\n  }\n  runQuiz({\n    ids: ids,\n    title: '错题本',\n    mode: 'practice',\n    instant: true\n  });\n}\nfunction startFavorites() {\n  var ids = shuffle(_toConsumableArray(store.favorites)).filter(function (id) {\n    return byId.has(id);\n  });\n  if (!ids.length) {\n    toast('还没有收藏题目');\n    return;\n  }\n  runQuiz({\n    ids: ids,\n    title: '收藏夹',\n    mode: 'practice',\n    instant: true\n  });\n}\n\n/* ---------- favorites / mistakes list ---------- */\nvar listMode = 'mistakes';\nfunction openList(mode) {\n  listMode = mode;\n  $('list-title').textContent = mode === 'mistakes' ? '错题本' : '收藏夹';\n  $('list-action').textContent = '清空';\n  $('list-action').onclick = function () {\n    if (mode === 'mistakes') {\n      store.mistakes.clear();\n      saveMistakes();\n    } else {\n      store.favorites.clear();\n      saveFavorites();\n    }\n    toast('已清空');\n    renderList();\n  };\n  renderList();\n  go('list');\n}\nfunction renderList() {\n  var set = listMode === 'mistakes' ? store.mistakes : store.favorites;\n  var ids = _toConsumableArray(set).filter(function (id) {\n    return byId.has(id);\n  });\n  if (!ids.length) {\n    $('list-body').innerHTML = \"<div class=\\\"empty\\\"><span class=\\\"big\\\">\\uD83D\\uDDC2</span>\".concat(listMode === 'mistakes' ? '没有错题，继续保持！' : '还没有收藏题目', \"</div>\");\n    return;\n  }\n  $('list-body').innerHTML = ids.map(function (id) {\n    var q = byId.get(id);\n    return \"<div class=\\\"wrongitem\\\">\\n      <div class=\\\"ws\\\">\".concat(esc(q.stem), \"</div>\\n      <div class=\\\"wa\\\">\\u6B63\\u786E\\u7B54\\u6848\\uFF1A<em>\").concat(LETTERS[q.answer], \". \").concat(esc(q.options[q.answer]), \"</em></div>\\n      <div style=\\\"display:flex;gap:6px;margin-top:8px\\\">\\n        <button class=\\\"pill blue\\\" style=\\\"border:none\\\" onclick=\\\"runQuiz({ids:['\").concat(id, \"'],title:'\\u5355\\u9898',mode:'practice',instant:true})\\\">\\u91CD\\u505A</button>\\n        <button class=\\\"pill\\\" style=\\\"border:none\\\" onclick=\\\"toggleFav('\").concat(id, \"');renderList()\\\">\").concat(store.favorites.has(id) ? '★ 取消收藏' : '☆ 收藏', \"</button>\\n        <button class=\\\"pill red\\\" style=\\\"border:none\\\" onclick=\\\"removeFromList('\").concat(id, \"')\\\">\\u79FB\\u9664</button>\\n      </div>\\n    </div>\");\n  }).join('');\n}\nfunction removeFromList(id) {\n  if (listMode === 'mistakes') store.mistakes.delete(id);else store.favorites.delete(id);\n  saveMistakes();\n  saveFavorites();\n  renderList();\n}\n\n/* ---------- stats ---------- */\nfunction renderStats() {\n  var s = overallStats();\n  var p = store.progress;\n  // per subject\n  var bySubj = {};\n  SUBJECTS.forEach(function (sub) {\n    bySubj[sub] = {\n      done: 0,\n      ok: 0,\n      bad: 0,\n      total: QUESTIONS.filter(function (q) {\n        return q.subject === sub;\n      }).length\n    };\n  });\n  for (var id in p) {\n    var q = byId.get(id);\n    if (!q) continue;\n    var b = bySubj[q.subject];\n    b.done++;\n    b.ok += p[id].r || 0;\n    b.bad += p[id].w || 0;\n  }\n  // last 7 days\n  var days = [];\n  for (var i = 6; i >= 0; i--) {\n    var d = new Date();\n    d.setDate(d.getDate() - i);\n    days.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));\n  }\n  var dayCount = {};\n  store.history.forEach(function (h) {\n    dayCount[h.d] = (dayCount[h.d] || 0) + h.n;\n  });\n  var max = _callSpread(Math.max, Math, [1].concat(_toConsumableArray(days.map(function (d) {\n    return dayCount[d] || 0;\n  }))));\n  // mastery by last result\n  var mastered = 0,\n    wrong = 0,\n    unseen = QUESTIONS.length - s.done;\n  for (var _id in p) {\n    if (p[_id].last === 'ok') mastered++;else wrong++;\n  }\n  $('stats-body').innerHTML = \"\\n    <div class=\\\"statgrid\\\">\\n      <div class=\\\"stat\\\"><b>\".concat(s.done, \"</b><span>\\u5DF2\\u505A\\u9898</span></div>\\n      <div class=\\\"stat\\\"><b>\").concat(s.ok + s.bad, \"</b><span>\\u4F5C\\u7B54\\u6B21\\u6570</span></div>\\n      <div class=\\\"stat\\\"><b>\").concat(s.rate, \"%</b><span>\\u6B63\\u786E\\u7387</span></div>\\n    </div>\\n    <div class=\\\"card\\\" style=\\\"margin-top:12px\\\">\\n      <h3 style=\\\"margin:0 0 10px;font-size:15px\\\">\\uD83D\\uDCC8 \\u5404\\u79D1\\u8FDB\\u5EA6</h3>\\n      \").concat(SUBJECTS.map(function (sub) {\n    var b = bySubj[sub];\n    var rate = b.ok + b.bad ? Math.round(b.ok / (b.ok + b.bad) * 100) : 0;\n    return \"<div style=\\\"margin-bottom:10px\\\"><div style=\\\"display:flex;justify-content:space-between;font-size:13px\\\"><span>\".concat(sub, \"</span><span style=\\\"color:var(--muted)\\\">\\u5DF2\\u505A \").concat(b.done, \"/\").concat(b.total, \" \\xB7 \\u6B63\\u786E\\u7387 \").concat(rate, \"%</span></div><div class=\\\"bar\\\" style=\\\"height:6px;background:#eef1f6;border-radius:99px;overflow:hidden;margin-top:5px\\\"><i style=\\\"display:block;height:100%;width:\").concat(Math.round(b.done / b.total * 100), \"%;background:var(--primary)\\\"></i></div></div>\");\n  }).join(''), \"\\n    </div>\\n    <div class=\\\"card\\\" style=\\\"margin-top:12px\\\">\\n      <h3 style=\\\"margin:0 0 6px;font-size:15px\\\">\\uD83D\\uDDD3 \\u8FD1 7 \\u5929\\u505A\\u9898</h3>\\n      <div class=\\\"barchart\\\">\").concat(days.map(function (d) {\n    return \"<div class=\\\"b\\\"><i style=\\\"height:\".concat((dayCount[d] || 0) / max * 100, \"%\\\"></i><span>\").concat(d.slice(5), \"</span></div>\");\n  }).join(''), \"</div>\\n    </div>\\n    <div class=\\\"card\\\" style=\\\"margin-top:12px\\\">\\n      <h3 style=\\\"margin:0 0 10px;font-size:15px\\\">\\uD83D\\uDCCC \\u9898\\u76EE\\u72B6\\u6001</h3>\\n      <div style=\\\"display:flex;gap:8px\\\">\\n        <div class=\\\"stat\\\" style=\\\"flex:1\\\"><b style=\\\"color:var(--ok)\\\">\").concat(mastered, \"</b><span>\\u5DF2\\u638C\\u63E1</span></div>\\n        <div class=\\\"stat\\\" style=\\\"flex:1\\\"><b style=\\\"color:var(--bad)\\\">\").concat(wrong, \"</b><span>\\u9700\\u5DE9\\u56FA</span></div>\\n        <div class=\\\"stat\\\" style=\\\"flex:1\\\"><b style=\\\"color:var(--muted)\\\">\").concat(unseen, \"</b><span>\\u672A\\u505A</span></div>\\n      </div>\\n    </div>\\n    <div style=\\\"display:flex;gap:8px;margin-top:14px\\\">\\n      <button class=\\\"btn primary\\\" onclick=\\\"startMistakes()\\\">\\u9519\\u9898\\u672C (\").concat(store.mistakes.size, \")</button>\\n      <button class=\\\"btn ghost\\\" onclick=\\\"openList('favorites')\\\">\\u6536\\u85CF\\u5939 (\").concat(store.favorites.size, \")</button>\\n    </div>\\n    <div class=\\\"card\\\" style=\\\"margin-top:12px;color:var(--muted);font-size:13px\\\">\\uD83D\\uDCDA \\u6700\\u8FD1\\u7EC3\\u4E60\\u8BB0\\u5F55</div>\\n    <div style=\\\"margin-top:8px\\\">\").concat(store.history.slice(-6).reverse().map(function (h) {\n    return \"<div class=\\\"wrongitem\\\" style=\\\"display:flex;justify-content:space-between;align-items:center;padding:10px 12px\\\"><span style=\\\"font-size:13px\\\">\".concat(new Date(h.t).toLocaleDateString('zh-CN', {\n      month: 'numeric',\n      day: 'numeric'\n    }), \" \").concat(h.title, \"</span><span style=\\\"font-size:13px;color:var(--muted)\\\">\").concat(h.c, \"/\").concat(h.n, \" \\u5BF9</span></div>\");\n  }).join('') || '<div class=\"empty\">还没有练习记录</div>', \"</div>\\n  \");\n}\n\n/* ---------- flashcards ---------- */\nvar cardSubject = '实践能力';\nvar cardIdx = 0;\nvar cardList = [];\nfunction setCardSubject(s) {\n  cardSubject = s;\n  cardIdx = 0;\n  renderCards();\n}\nfunction renderCards() {\n  document.querySelectorAll('#card-subj button').forEach(function (b) {\n    return b.classList.remove('on');\n  });\n  var list = pointsOfSubject[cardSubject] || [];\n  cardList = list;\n  if (!cardList.length) {\n    return;\n  }\n  var p = cardList[cardIdx];\n  $('fc-ch').textContent = p.chapter.replace(/^第[一二三四五六七八九十百]+章\\s*/, '');\n  $('fc-text').textContent = p.text;\n  $('fc-ans').textContent = p.text;\n  $('fc').classList.remove('reveal');\n  $('card-meta').textContent = \"\\u7B2C \".concat(cardIdx + 1, \" / \").concat(cardList.length, \" \\u6761 \\xB7 \").concat(cardSubject);\n}\nfunction cardStep(d) {\n  if (!cardList.length) return;\n  cardIdx = (cardIdx + d + cardList.length) % cardList.length;\n  renderCards();\n}\n\n/* ---------- search ---------- */\nfunction doSearch() {\n  var kw = $('search-input').value.trim();\n  var res = $('search-res');\n  if (!kw) {\n    res.innerHTML = '';\n    return;\n  }\n  var hits = POINTS.filter(function (p) {\n    return p.text.includes(kw);\n  }).slice(0, 50);\n  if (!hits.length) {\n    res.innerHTML = \"<div class=\\\"empty\\\"><span class=\\\"big\\\">\\uD83D\\uDD0D</span>\\u6CA1\\u6709\\u627E\\u5230\\u5305\\u542B\\u300C\".concat(esc(kw), \"\\u300D\\u7684\\u8003\\u70B9</div>\");\n    return;\n  }\n  res.innerHTML = \"<div style=\\\"font-size:13px;color:var(--muted);margin-bottom:8px\\\">\\u627E\\u5230 \".concat(hits.length, \" \\u6761\\u8003\\u70B9</div>\") + hits.map(function (p) {\n    return \"<div class=\\\"wrongitem\\\"><div style=\\\"font-size:12px;color:var(--muted);margin-bottom:4px\\\">\".concat(p.subject, \" \\xB7 \").concat(p.chapter.replace(/^第[一二三四五六七八九十百]+章\\s*/, ''), \"</div><div style=\\\"font-weight:500\\\">\").concat(esc(p.text), \"</div></div>\");\n  }).join('');\n}\n\n/* ---------- settings ---------- */\nfunction openSettings() {\n  var st = store.settings;\n  $('sheet').innerHTML = \"\\n    <h3>\\u2699\\uFE0F \\u8BBE\\u7F6E</h3>\\n    <div class=\\\"row\\\"><span class=\\\"l\\\">\\u6BCF\\u65E5\\u505A\\u9898\\u76EE\\u6807</span><span class=\\\"seg\\\">\".concat([10, 20, 30, 50, 100].map(function (n) {\n    return \"<button class=\\\"\".concat(st.goal === n ? 'on' : '', \"\\\" onclick=\\\"setGoal(\").concat(n, \")\\\">\").concat(n, \"</button>\");\n  }).join(''), \"</span></div>\\n    <div class=\\\"row\\\"><span class=\\\"l\\\">\\u968F\\u673A\\u6253\\u4E71\\u9898\\u76EE\\u987A\\u5E8F</span><button class=\\\"switch \").concat(st.shuffle ? 'on' : '', \"\\\" onclick=\\\"toggleSet('shuffle',this)\\\"><i></i></button></div>\\n    <div class=\\\"row\\\"><span class=\\\"l\\\">\\u7EC3\\u4E60\\u65F6\\u5373\\u65F6\\u663E\\u793A\\u89E3\\u6790</span><button class=\\\"switch \").concat(st.instant ? 'on' : '', \"\\\" onclick=\\\"toggleSet('instant',this)\\\"><i></i></button></div>\\n    <div style=\\\"height:10px\\\"></div>\\n    <div class=\\\"row\\\"><span class=\\\"l\\\">\\u5DF2\\u505A\\u9898\\u6570</span><span class=\\\"v\\\">\").concat(overallStats().done, \"</span></div>\\n    <div class=\\\"row\\\"><span class=\\\"l\\\">\\u9519\\u9898\\u672C</span><span class=\\\"v\\\">\").concat(store.mistakes.size, \"</span></div>\\n    <div class=\\\"row\\\"><span class=\\\"l\\\">\\u6536\\u85CF\\u5939</span><span class=\\\"v\\\">\").concat(store.favorites.size, \"</span></div>\\n    <div style=\\\"margin-top:14px;display:flex;gap:8px\\\">\\n      <button class=\\\"btn ghost\\\" style=\\\"flex:1\\\" onclick=\\\"closeModal()\\\">\\u5173\\u95ED</button>\\n      <button class=\\\"btn danger\\\" style=\\\"flex:1\\\" onclick=\\\"resetAll()\\\">\\u91CD\\u7F6E\\u5168\\u90E8\\u6570\\u636E</button>\\n    </div>\\n    <div style=\\\"font-size:12px;color:var(--muted);margin-top:12px\\\">\\u6570\\u636E\\u4FDD\\u5B58\\u5728\\u672C\\u673A\\u6D4F\\u89C8\\u5668\\uFF0C\\u4E0D\\u4E0A\\u4F20\\u670D\\u52A1\\u5668\\u3002\\u9898\\u76EE\\u6765\\u81EA\\u4E24\\u4EFD\\u300A2027 \\u5E74\\u62A4\\u58EB\\u8D44\\u683C\\u771F\\u9898\\u8003\\u70B9\\u300BPDF \\u6574\\u7406\\u3002</div>\");\n  $('modal').classList.add('show');\n}\nfunction setGoal(n) {\n  store.settings.goal = n;\n  saveSettings();\n  openSettings();\n}\nfunction toggleSet(k, el) {\n  store.settings[k] = !store.settings[k];\n  saveSettings();\n  el.classList.toggle('on');\n}\nfunction resetAll() {\n  openSheet(\"<h3>\\u786E\\u8BA4\\u91CD\\u7F6E\\uFF1F</h3><div style=\\\"font-size:14px;color:var(--muted);margin-bottom:12px\\\">\\u5C06\\u6E05\\u7A7A\\u505A\\u9898\\u8BB0\\u5F55\\u3001\\u9519\\u9898\\u672C\\u3001\\u6536\\u85CF\\u5939\\u548C\\u7EDF\\u8BA1\\uFF0C\\u65E0\\u6CD5\\u6062\\u590D\\u3002</div><div style=\\\"display:flex;gap:8px\\\"><button class=\\\"btn ghost\\\" style=\\\"flex:1\\\" onclick=\\\"closeModal()\\\">\\u53D6\\u6D88</button><button class=\\\"btn danger\\\" style=\\\"flex:1\\\" onclick=\\\"doReset()\\\">\\u786E\\u8BA4\\u91CD\\u7F6E</button></div>\");\n}\nfunction doReset() {\n  Object.keys(localStorage).filter(function (k) {\n    return k.startsWith('nurse_');\n  }).forEach(function (k) {\n    return localStorage.removeItem(k);\n  });\n  location.reload();\n}\n\n/* ---------- list shortcuts on home ---------- */\n// (the home tiles for mistakes/favorites start practice directly; lists via stats page)\n\n/* ---------- modal ---------- */\nfunction openSheet(html) {\n  $('sheet').innerHTML = html;\n  $('modal').classList.add('show');\n}\nfunction closeModal() {\n  $('modal').classList.remove('show');\n}\n\n/* ---------- init ---------- */\ndocument.getElementById(\"boot\").style.display=\"none\";\nrenderHome();\nrenderCards();\nwindow.addEventListener('keydown', function (e) {\n  if (!quiz) return;\n  var k = e.key.toUpperCase();\n  if (['A', 'B', 'C', 'D'].includes(k)) {\n    var i = LETTERS.indexOf(k);\n    var q = currentQ();\n    if (i < q.options.length) answerQ(i);\n  }\n  if (e.key === 'ArrowRight' || e.key === 'Enter') {\n    if (quiz.answers[currentQ().id] !== undefined) nextQ();\n  }\n});";
+      document.head.appendChild(__s);
+      return;
+    }
+    var s = document.createElement('script');
+    s.src = list[idx++];
+    s.onload = next;
+    s.onerror = function(){ document.getElementById('boot').innerHTML = '<div style="padding:30px;text-align:center;color:#e11d48">数据加载失败，请刷新重试</div>'; };
+    document.head.appendChild(s);
+  }
+  next();
+})();
+</script>
+</body>
+</html>
